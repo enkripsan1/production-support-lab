@@ -69,6 +69,12 @@ sudo ./setup.sh this-computer
 
 When it finishes, all six lines should say `OK`. If it stops halfway, run the same command again.
 
+**Stuck at `Cloning into 'lab'...`, or a download that never moves?** The usual cause is a VPN on your computer. Press `Ctrl` and `C`, turn the VPN off, and run the command again. If you must keep the VPN on, run this inside the practice machine first. It sends smaller network packets, and it lasts until the machine restarts:
+
+```bash
+sudo ip link set dev $(ip route show default | awk '{print $5; exit}') mtu 1380
+```
+
 ## 3. Sign in
 
 ```bash
