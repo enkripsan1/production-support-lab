@@ -1,0 +1,44 @@
+#!/bin/bash
+# The lab command. Run "sudo lab" to see what it can do.
+set -euo pipefail
+usage() { cat <<'U'
+sudo lab status      Is everything running?
+sudo lab logins      Addresses, usernames and passwords
+sudo lab break 01    Start incident 01
+sudo lab hint 01 1   Show a hint (1, 2 or 3)
+sudo lab check 01    Check your fix
+sudo lab reset 01    Make the server healthy again. Deletes the test orders
+U
+exit 1; }
+[ -f /etc/practice-server ] || { echo "Stopped: this is not a practice server."; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "Run this with sudo."; exit 1; }
+. /etc/practice-server
+action=${1:-}; number=${2:-}
+ip=$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p')
+
+case $action in
+  status)
+    bad=0
+    row() { if "${@:2}" >/dev/null 2>&1; then echo "OK      $1"; else echo "FAILED  $1"; bad=1; fi; }
+    row "Shop"            curl -fs -m 5 http://127.0.0.1/api/products
+    row "Database"        systemctl is-active postgresql@18-main
+    row "Prometheus"      curl -fs -m 5 http://127.0.0.1:9090/-/ready
+    row "Grafana"         curl -fs -m 5 http://127.0.0.1:3000/api/health
+    row "GLPI (tickets)"  curl -fs -m 10 -L http://127.0.0.1:8090/
+    row "Email inbox"     curl -fs -m 5 http://127.0.0.1:8025/readyz
+    df -h /data | tail -1 | awk '{print "        Data disk: " $5 " used"}'
+    [ $bad = 0 ] || echo "Just started the server? Wait two minutes, then try again."
+    exit $bad;;
+  logins)
+    if [ "$LAB_MODE" = this-computer ]; then
+      printf 'Shop         http://%s\nGrafana      http://%s:3000\nGLPI         http://%s:8090\nEmail inbox  http://%s:8025\n\n' "$ip" "$ip" "$ip" "$ip"
+    else
+      printf 'First open the SSH connection from the README. Then:\nShop         http://localhost:8088\nGrafana      http://localhost:3000\nGLPI         http://localhost:8090\nEmail inbox  http://localhost:8025\n\n'
+    fi
+    cat /opt/ops/secrets/logins.txt; exit 0;;
+  break|hint|check|reset) ;;
+  *) usage;;
+esac
+[[ $number =~ ^[0-9]{2}$ ]] || usage
+script=$(ls /opt/lab/incidents/"$number"-*/"$action".sh 2>/dev/null) || { echo "Incident $number is not available."; exit 1; }
+shift 2; exec "$script" "$@"

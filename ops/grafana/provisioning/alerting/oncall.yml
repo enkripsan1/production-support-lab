@@ -1,0 +1,16 @@
+# Every alert goes to the on-call inbox on this machine. No email leaves it.
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: On-call email
+    receivers:
+      - uid: oncall-email
+        type: email
+        settings: { addresses: oncall@shop.example, singleEmail: true }
+policies:
+  - orgId: 1
+    receiver: On-call email
+    group_by: [alertname]
+    group_wait: 10s
+    group_interval: 1m
+    repeat_interval: 4h

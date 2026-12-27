@@ -1,0 +1,13 @@
+[Unit]
+RequiresMountsFor=/data
+Description=Prepare the data disk and database
+Before=order-app.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/lab-init
+
+[Install]
+WantedBy=multi-user.target

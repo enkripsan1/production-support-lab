@@ -1,0 +1,10 @@
+[Unit]
+Description=Send orders to the warehouse
+RequiresMountsFor=/data
+
+[Service]
+Type=oneshot
+User=warehouse
+StateDirectory=warehouse-export
+WorkingDirectory=/
+ExecStart=/opt/warehouse-export/export.sh

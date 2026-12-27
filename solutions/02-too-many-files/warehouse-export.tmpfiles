@@ -1,0 +1,2 @@
+# Remove warehouse export files 7 days after they were written
+e /data/exports/warehouse - - - m:7d

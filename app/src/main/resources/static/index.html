@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Office orders</title>
+<style>
+body{font:18px/1.5 system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem;color:#1c2733}
+label{display:block;margin:1rem 0 .25rem}
+input,select,button{font:inherit;width:100%;padding:.6rem;box-sizing:border-box;border:1px solid #8795a1;border-radius:6px}
+button{margin-top:1.5rem;background:#14532d;color:#fff;border:0;cursor:pointer}
+button:disabled{opacity:.6}
+#result{margin-top:1.5rem;padding:1rem;border-radius:6px}
+.ok{background:#dcfce7}.bad{background:#fee2e2}
+footer{margin-top:3rem;font-size:.85rem;color:#52606d}
+</style>
+</head>
+<body>
+<h1>Office orders</h1>
+<form id="form">
+  <label for="customer">Your name</label>
+  <input id="customer" required maxlength="100">
+  <label for="product">Product</label>
+  <select id="product" required></select>
+  <label for="quantity">Quantity</label>
+  <input id="quantity" type="number" min="1" max="20" value="1" required>
+  <button>Place order</button>
+</form>
+<div id="result" role="status" hidden></div>
+<footer>Training site. No real orders or payments.</footer>
+<script>
+const $ = id => document.getElementById(id);
+function show(text, ok) { $('result').textContent = text; $('result').className = ok ? 'ok' : 'bad'; $('result').hidden = false; }
+fetch('/api/products').then(r => { if (!r.ok) throw 0; return r.json(); })
+  .then(list => list.forEach(p => $('product').add(new Option(`${p.name}, $${p.price.toFixed(2)}`, p.id))))
+  .catch(() => show('Products could not be loaded.', false));
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const button = e.target.querySelector('button'); button.disabled = true;
+  try {
+    const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ customer: $('customer').value, productId: +$('product').value, quantity: +$('quantity').value }) });
+    const body = await r.json();
+    r.ok ? show(`Order ${body.id} placed. Total $${body.total.toFixed(2)}.`, true)
+         : show(body.error || 'Your order could not be placed.', false);
+  } catch { show('The service is not responding. Please try again later.', false); }
+  button.disabled = false;
+});
+</script>
+</body>
+</html>

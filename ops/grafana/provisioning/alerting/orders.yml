@@ -1,0 +1,40 @@
+# There is no disk alert on purpose. Adding one is the prevention step in incident 1.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: orders
+    folder: Order platform
+    interval: 10s
+    rules:
+      - uid: orders-failing
+        title: Orders are failing
+        condition: B
+        for: 30s
+        noDataState: OK
+        execErrState: Error
+        labels: { severity: critical, service: order-app }
+        annotations: { summary: "Customers get errors when they place an order." }
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prom
+            model: { refId: A, instant: true, expr: 'sum(increase(http_server_requests_seconds_count{uri="/api/orders",method="POST",status=~"5.."}[1m])) or vector(0)' }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: threshold, expression: A, conditions: [{ evaluator: { type: gt, params: [3] } }] }
+      - uid: order-app-down
+        title: Order app is down
+        condition: B
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        labels: { severity: critical, service: order-app }
+        annotations: { summary: "The order app is not responding." }
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prom
+            model: { refId: A, instant: true, expr: 'up{job="order-app"}' }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: threshold, expression: A, conditions: [{ evaluator: { type: lt, params: [1] } }] }

@@ -1,0 +1,9 @@
+/data/logs/*.log {
+    daily
+    rotate 7
+    maxsize 100M
+    compress
+    missingok
+    notifempty
+    copytruncate
+}

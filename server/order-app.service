@@ -1,0 +1,19 @@
+[Unit]
+RequiresMountsFor=/data
+Description=Order app (Java)
+After=lab-init.service postgresql.service
+Requires=lab-init.service
+
+[Service]
+User=orderapp
+EnvironmentFile=/etc/order-app/app.env
+EnvironmentFile=/etc/order-app/settings.conf
+ExecStart=/usr/bin/java -Xmx384m -jar /opt/order-app/order-app.jar
+StandardOutput=append:/data/logs/order-app.log
+StandardError=inherit
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
