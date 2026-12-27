@@ -195,25 +195,13 @@ Your shop is then at http://localhost:8088. When you finish the course, delete t
 
 **One order**
 
-```mermaid
-flowchart TD
-  B[Your browser] -->|port 80| N[Nginx<br>web server]
-  N -->|port 8080| J[Shop<br>Java]
-  J -->|port 5432| D[(Database<br>PostgreSQL)]
-```
+![One order: your browser, port 80 to Nginx, port 8080 to the Java shop, port 5432 to the PostgreSQL database. The answer comes back the same way.](images/one-order.jpg)
 
 The answer goes back the same way. If one part stops, the customer sees an error.
 
 **One incident**
 
-```mermaid
-flowchart TD
-  S[Shop and server] -->|checked every 10 seconds| P[Prometheus<br>collects numbers]
-  P --> G[Grafana<br>dashboard and alert rules]
-  G -->|a rule is broken| M[Email inbox]
-  M --> T[Service desk<br>registers a ticket in GLPI]
-  T --> E[Support engineer<br>finds the cause and fixes it]
-```
+![One incident: the shop and server are checked by Prometheus every 10 seconds. Grafana compares the numbers with its alert rules and sends an email. Then the service desk registers a ticket, the support engineer fixes the cause, and the ticket is closed.](images/one-incident.jpg)
 
 The email is automatic. The ticket is not: a person reads the alert and registers it. That person is you.
 
