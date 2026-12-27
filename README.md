@@ -196,7 +196,7 @@ Your shop is then at http://localhost:8088. When you finish the course, delete t
 **One order**
 
 ```mermaid
-flowchart LR
+flowchart TD
   B[Your browser] -->|port 80| N[Nginx<br>web server]
   N -->|port 8080| J[Shop<br>Java]
   J -->|port 5432| D[(Database<br>PostgreSQL)]
@@ -207,7 +207,7 @@ The answer goes back the same way. If one part stops, the customer sees an error
 **One incident**
 
 ```mermaid
-flowchart LR
+flowchart TD
   S[Shop and server] -->|checked every 10 seconds| P[Prometheus<br>collects numbers]
   P --> G[Grafana<br>dashboard and alert rules]
   G -->|a rule is broken| M[Email inbox]
