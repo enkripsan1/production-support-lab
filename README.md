@@ -122,7 +122,7 @@ Tip: open each account in a different browser, or in a private window, so you ca
 
 | Command | What it does |
 |---|---|
-| `sudo lab break 01` | Starts the incident. Wait for the word ALERT |
+| `sudo lab break 01` | Starts the incident. Wait for the word ALERT, or for a customer's call |
 | `sudo lab hint 01 1` | Shows a hint. There are three |
 | `sudo lab check 01` | Checks your fix |
 | `sudo lab reset 01` | Makes the server healthy again. Deletes the test orders |
@@ -130,7 +130,7 @@ Tip: open each account in a different browser, or in a private window, so you ca
 
 ### Your first incident
 
-1. Run `sudo lab break 01` and wait for the word ALERT.
+1. Run `sudo lab break 01` and wait for the word ALERT. (Incident 03 starts with a customer's call instead.)
 2. Open the shop and place an order. See what the customer sees.
 3. Open the inbox and the Grafana dashboard. Read the alert.
 4. Look around the server for 15 minutes. Write down what you find.
@@ -144,6 +144,7 @@ Finish one incident with `reset` before you start the next. During an incident, 
 |---|---|---|
 | 01 The disk is full | [lessons/01-disk-full.md](lessons/01-disk-full.md) | [solutions/01-disk-full](solutions/01-disk-full) |
 | 02 Nothing can be written | [lessons/02-too-many-files.md](lessons/02-too-many-files.md) | [solutions/02-too-many-files](solutions/02-too-many-files) |
+| 03 The app keeps stopping | [lessons/03-app-keeps-stopping.md](lessons/03-app-keeps-stopping.md) | [solutions/03-app-killed](solutions/03-app-killed) |
 
 **Try each incident before you open the lesson or solution files.** They contain the answer.
 

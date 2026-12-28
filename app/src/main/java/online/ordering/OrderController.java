@@ -22,9 +22,11 @@ public class OrderController {
 
     private static final Logger log = LoggerFactory.getLogger(OrderController.class);
     private final OrderStore store;
+    private final Receipts receipts;
 
-    public OrderController(OrderStore store) {
+    public OrderController(OrderStore store, Receipts receipts) {
         this.store = store;
+        this.receipts = receipts;
     }
 
     public record NewOrder(@NotBlank @Size(max = 100) String customer,
@@ -47,7 +49,11 @@ public class OrderController {
         return store.create(request)
                 .<ResponseEntity<?>>map(o -> {
                     log.info("Order {} saved, total {}", o.id(), o.total());
-                    return ResponseEntity.status(HttpStatus.CREATED).body(o);
+                    ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.CREATED);
+                    if (receipts.on()) {
+                        response.header("Receipt", "/api/orders/" + o.id() + "/receipt");
+                    }
+                    return response.body(o);
                 })
                 .orElseGet(() -> ResponseEntity.badRequest().body(Map.of("error", "Unknown product")));
     }
@@ -55,6 +61,11 @@ public class OrderController {
     @GetMapping("/orders/{id}")
     public ResponseEntity<Order> find(@PathVariable long id) {
         return ResponseEntity.of(store.find(id));
+    }
+
+    @GetMapping(value = "/orders/{id}/receipt", produces = "text/html")
+    public ResponseEntity<byte[]> receipt(@PathVariable long id) {
+        return ResponseEntity.of(receipts.page(id));
     }
 
     /** The user sees a short message. The full error goes to the log. */

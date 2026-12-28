@@ -44,6 +44,9 @@ $('form').addEventListener('submit', async e => {
     const body = await r.json();
     r.ok ? show(`Order ${body.id} placed. Total $${body.total.toFixed(2)}.`, true)
          : show(body.error || 'Your order could not be placed.', false);
+    const receipt = r.headers.get('Receipt');   // only when printable receipts are switched on
+    if (receipt) { const a = document.createElement('a'); a.href = receipt; a.textContent = 'Printable receipt';
+      a.style.marginLeft = '.5rem'; $('result').append(a); }
   } catch { show('The service is not responding. Please try again later.', false); }
   button.disabled = false;
 });
