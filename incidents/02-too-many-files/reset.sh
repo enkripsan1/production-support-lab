@@ -9,7 +9,7 @@ systemctl stop warehouse-export.service 2>/dev/null || true
 rm -f /etc/systemd/system/warehouse-export.service /etc/systemd/system/warehouse-export.timer /etc/tmpfiles.d/warehouse-export.conf
 systemctl daemon-reload; systemctl reset-failed warehouse-export.service 2>/dev/null || true
 sed -i '/^INVOICE_DIR=/d' /etc/order-app/settings.conf
-rm -rf /data/exports /data/invoices /opt/warehouse-export /var/lib/warehouse-export /var/tmp/warehouse-exports.tar.gz
+rm -rf /data/alert-test /data/exports /data/invoices /opt/warehouse-export /var/lib/warehouse-export /var/tmp/warehouse-exports.tar.gz
 systemctl is-active -q postgresql@18-main || systemctl restart postgresql@18-main
 cd /; for _ in $(seq 60); do runuser -u postgres -- pg_isready -q && break; sleep 1; done
 runuser -u postgres -- psql -q -d orders -c 'TRUNCATE orders RESTART IDENTITY' -c 'CHECKPOINT'

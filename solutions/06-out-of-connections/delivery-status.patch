@@ -1,0 +1,28 @@
+--- a/app/src/main/java/online/ordering/DeliveryStatus.java
++++ b/app/src/main/java/online/ordering/DeliveryStatus.java
+@@ -34,16 +34,15 @@
+ 
+     /** An order arrives three days after it is placed. */
+     private Optional<Delivery> find(long order) throws SQLException {
+-        Connection connection = database.getConnection();
+-        PreparedStatement query = connection.prepareStatement(
+-                "SELECT created_at::date + 3 AS arrives FROM orders WHERE id = ?");
+-        query.setLong(1, order);
+-        ResultSet found = query.executeQuery();
+-        if (!found.next()) {
+-            return Optional.empty();
++        try (Connection connection = database.getConnection();
++             PreparedStatement query = connection.prepareStatement(
++                     "SELECT created_at::date + 3 AS arrives FROM orders WHERE id = ?")) {
++            query.setLong(1, order);
++            ResultSet found = query.executeQuery();
++            if (!found.next()) {
++                return Optional.empty();
++            }
++            return Optional.of(new Delivery(order, found.getObject("arrives", LocalDate.class)));
+         }
+-        Delivery delivery = new Delivery(order, found.getObject("arrives", LocalDate.class));
+-        connection.close();
+-        return Optional.of(delivery);
+     }
+ }

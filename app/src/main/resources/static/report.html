@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Weekly sales</title>
+<style>
+body{font:18px/1.5 system-ui,sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem;color:#1c2733}
+label{display:block;margin:1rem 0 .25rem}
+input,button{font:inherit;width:100%;padding:.6rem;box-sizing:border-box;border:1px solid #8795a1;border-radius:6px}
+button{margin-top:1.5rem;background:#1e3a5f;color:#fff;border:0;cursor:pointer}
+button:disabled{opacity:.6}
+#status{margin-top:1.5rem;padding:1rem;border-radius:6px;background:#eef2f6}
+table{margin-top:1.5rem;width:100%;border-collapse:collapse}td,th{text-align:left;padding:.5rem;border-bottom:1px solid #cbd5e0}
+footer{margin-top:3rem;font-size:.85rem;color:#52606d}
+</style>
+</head>
+<body>
+<h1>Weekly sales</h1>
+<form id="form">
+  <label for="from">From</label>
+  <input id="from" type="date" required>
+  <label for="to">Up to</label>
+  <input id="to" type="date" required>
+  <button>Make report</button>
+</form>
+<div id="status" role="status" hidden></div>
+<table id="weeks" hidden><thead><tr><th>Week starting</th><th>Sales</th></tr></thead><tbody></tbody></table>
+<footer>Finance team only. Training site. No real sales.</footer>
+<script>
+const $ = id => document.getElementById(id);
+const show = text => { $('status').textContent = text; $('status').hidden = false; };
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const button = e.target.querySelector('button'), rows = $('weeks').tBodies[0];
+  button.disabled = true; $('weeks').hidden = true; rows.replaceChildren(); show('Making the report...');
+  for (let tries = 1; ; tries++) {
+    try {
+      const r = await fetch(`/api/reports/weekly-sales?from=${$('from').value}&to=${$('to').value}`,
+        { signal: AbortSignal.timeout(5000) });
+      if (r.status === 404) { show('Reports are switched off, or the dates are not valid.'); break; }
+      if (!r.ok) throw 0;
+      for (const w of await r.json()) { const row = rows.insertRow(); row.insertCell().textContent = w.starts; row.insertCell().textContent = '$' + w.sales.toFixed(2); }
+      $('weeks').hidden = false; show('Ready.'); break;
+    } catch { show(`Still working. Trying again (${tries}).`); await new Promise(done => setTimeout(done, 1000)); }
+  }
+  button.disabled = false;
+});
+</script>
+</body>
+</html>

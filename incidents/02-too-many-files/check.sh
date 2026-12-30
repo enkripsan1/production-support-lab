@@ -13,7 +13,7 @@ if systemctl is-active -q warehouse-export.timer; then
   [ $ran = 0 ] && [ $((after - before)) -le 5 ]; report $? "The export runs, and no longer creates a file for every order"
 else report 0 "The export is stopped"; fi
 [ "$(ls /data/invoices 2>/dev/null | wc -l)" -ge 1000 ]; report $? "The customer invoices are still there"
-name="check-$(date +%s)"
+name="check-$(date +%s%N)"
 for _ in 1 2 3 4 5; do
   curl -s -m 35 -o /dev/null -X POST -H 'Content-Type: application/json' -d "{\"customer\":\"$name\",\"productId\":1,\"quantity\":1}" "$site/api/orders" &
 done; wait

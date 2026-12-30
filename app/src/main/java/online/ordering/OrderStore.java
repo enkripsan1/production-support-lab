@@ -1,5 +1,6 @@
 package online.ordering;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -52,5 +53,12 @@ public class OrderStore {
     public Optional<OrderController.Order> find(long id) {
         return db.sql(SELECT_ORDER).param("id", id)
                 .query(OrderController.Order.class).optional();
+    }
+
+    /** Every sale from the first date up to, but not including, the last date. */
+    public List<SalesReport.Sale> sales(LocalDate from, LocalDate to) {
+        return db.sql("SELECT created_at::date AS day, total FROM orders WHERE created_at >= :from AND created_at < :to")
+                .param("from", from).param("to", to)
+                .query(SalesReport.Sale.class).list();
     }
 }

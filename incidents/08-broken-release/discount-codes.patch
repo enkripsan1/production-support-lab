@@ -1,0 +1,76 @@
+diff --git a/app/src/main/java/online/ordering/OrderController.java b/app/src/main/java/online/ordering/OrderController.java
+index d46522f..07d7fef 100644
+--- a/app/src/main/java/online/ordering/OrderController.java
++++ b/app/src/main/java/online/ordering/OrderController.java
+@@ -33,7 +33,8 @@ public class OrderController {
+ 
+     public record NewOrder(@NotBlank @Size(max = 100) String customer,
+                            @Min(1) long productId,
+-                           @Min(1) @Max(20) int quantity) {}
++                           @Min(1) @Max(20) int quantity,
++                           @Size(max = 20) String discountCode) {}
+ 
+     public record Product(long id, String name, BigDecimal price) {}
+ 
+diff --git a/app/src/main/java/online/ordering/OrderStore.java b/app/src/main/java/online/ordering/OrderStore.java
+index db0a258..a0a3f9c 100644
+--- a/app/src/main/java/online/ordering/OrderStore.java
++++ b/app/src/main/java/online/ordering/OrderStore.java
+@@ -1,5 +1,6 @@
+ package online.ordering;
+ 
++import java.math.BigDecimal;
+ import java.time.LocalDate;
+ import java.util.List;
+ import java.util.Optional;
+@@ -33,14 +34,16 @@ public class OrderStore {
+     /** An order without its invoice is not kept: if the file cannot be saved, the order is undone. */
+     @Transactional
+     public Optional<OrderController.Order> create(OrderController.NewOrder r) {
++        BigDecimal rate = r.discountCode().equals("WELCOME10") ? new BigDecimal("0.10") : BigDecimal.ZERO;
+         return db.sql("""
+-                        INSERT INTO orders (customer, product_id, quantity, total)
+-                        SELECT :customer, id, :quantity, price * :quantity
++                        INSERT INTO orders (customer, product_id, quantity, total, discount)
++                        SELECT :customer, id, :quantity, price * :quantity * (1 - :rate), price * :quantity * :rate
+                         FROM products WHERE id = :productId
+                         RETURNING id
+                         """)
+                 .param("customer", r.customer())
+                 .param("quantity", r.quantity())
++                .param("rate", rate)
+                 .param("productId", r.productId())
+                 .query(Long.class).optional()
+                 .flatMap(this::find)
+diff --git a/app/src/main/resources/schema.sql b/app/src/main/resources/schema.sql
+index 0801797..a416969 100644
+--- a/app/src/main/resources/schema.sql
++++ b/app/src/main/resources/schema.sql
+@@ -14,3 +14,4 @@ CREATE TABLE IF NOT EXISTS orders (
+ CREATE TABLE IF NOT EXISTS business_customers (
+     name text PRIMARY KEY
+ );
++ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount numeric(12,2) NOT NULL DEFAULT 0;
+diff --git a/app/src/main/resources/static/index.html b/app/src/main/resources/static/index.html
+index e4d9b76..116c836 100644
+--- a/app/src/main/resources/static/index.html
++++ b/app/src/main/resources/static/index.html
+@@ -25,6 +25,8 @@ footer{margin-top:3rem;font-size:.85rem;color:#52606d}
+   <select id="product" required></select>
+   <label for="quantity">Quantity</label>
+   <input id="quantity" type="number" min="1" max="20" value="1" required>
++  <label for="code">Discount code (optional)</label>
++  <input id="code" maxlength="20">
+   <button>Place order</button>
+ </form>
+ <div id="result" role="status" hidden></div>
+@@ -40,7 +42,8 @@ $('form').addEventListener('submit', async e => {
+   const button = e.target.querySelector('button'); button.disabled = true;
+   try {
+     const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+-      body: JSON.stringify({ customer: $('customer').value, productId: +$('product').value, quantity: +$('quantity').value }) });
++      body: JSON.stringify({ customer: $('customer').value, productId: +$('product').value, quantity: +$('quantity').value,
++        discountCode: $('code').value || null }) });
+     const body = await r.json();
+     r.ok ? show(`Order ${body.id} placed. Total $${body.total.toFixed(2)}.`, true)
+          : show(body.error || 'Your order could not be placed.', false);

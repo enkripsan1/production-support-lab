@@ -13,7 +13,7 @@ before=$(systemctl show -p MainPID --value order-app); kills=$(awk '/^oom_kill /
 echo "      Testing with busy traffic for 45 seconds"
 timeout 45 runuser -u nobody -- /opt/lab/incidents/03-app-killed/customers.sh >/dev/null 2>&1
 [ "$before" = "$(systemctl show -p MainPID --value order-app)" ] && [ "$kills" = "$(awk '/^oom_kill /{print $2}' /proc/vmstat)" ]; report $? "The app was not killed or restarted during the test"
-name="check-$(date +%s)"
+name="check-$(date +%s%N)"
 for _ in 1 2 3 4 5; do
   curl -s -m 35 -o /dev/null -X POST -H 'Content-Type: application/json' -d "{\"customer\":\"$name\",\"productId\":1,\"quantity\":1}" "$site/api/orders" &
 done; wait

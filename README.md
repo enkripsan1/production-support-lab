@@ -4,6 +4,8 @@ A small company system that you can break and repair: a Java shop, a PostgreSQL 
 
 **Use it only for practice.** It runs on a separate machine, so your own computer and files are not touched.
 
+**Where we tested it:** on a Mac with an Apple chip. It is not yet tested on Windows, on an Intel or AMD computer, or on a rented server.
+
 **The whole plan:** create the machine, copy the files into it, run one script, sign in from your browser, then break it and repair it.
 
 ## Before you start
@@ -110,6 +112,8 @@ Yours will look like `http://192.168.252.3:3000`. It has two important parts:
 
 ### The accounts
 
+These are for the ticket system. `glpi` is its administrator. You don't need it for the lessons.
+
 | Account | Role in the lessons |
 |---|---|
 | `service.desk` | Registers the incident and closes it |
@@ -130,9 +134,11 @@ Tip: open each account in a different browser, or in a private window, so you ca
 
 ### Your first incident
 
-1. Run `sudo lab break 01` and wait for the word ALERT. (Incident 03 starts with a customer's call instead.)
+1. Run `sudo lab break 01` and wait for the word ALERT. (Incident 03 starts with a customer's call. Incident 05 restarts your machine, so connect again after two minutes.)
 2. Open the shop and place an order. See what the customer sees.
 3. Open the inbox and the Grafana dashboard. Read the alert.
+   - Can't find the dashboard? In Grafana, open Dashboards, and look for the one with the `orders` tag.
+   - The buttons in an email use `localhost`, so they don't open on your own computer. Open Grafana with the address from `sudo lab logins`.
 4. Look around the server for 15 minutes. Write down what you find.
 5. Stuck? Use the hints, one at a time. That's normal, and it isn't cheating.
 6. Still stuck? Watch the lesson, and repair your own server with it.
@@ -145,10 +151,33 @@ Finish one incident with `reset` before you start the next. During an incident, 
 | 01 The disk is full | [lessons/01-disk-full.md](lessons/01-disk-full.md) | [solutions/01-disk-full](solutions/01-disk-full) |
 | 02 Nothing can be written | [lessons/02-too-many-files.md](lessons/02-too-many-files.md) | [solutions/02-too-many-files](solutions/02-too-many-files) |
 | 03 The app keeps stopping | [lessons/03-app-keeps-stopping.md](lessons/03-app-keeps-stopping.md) | [solutions/03-app-killed](solutions/03-app-killed) |
+| 04 The shop doesn't answer | [lessons/04-no-answer.md](lessons/04-no-answer.md) | On the lesson page. You correct the code yourself |
+| 05 The shop won't open | [lessons/05-wont-start.md](lessons/05-wont-start.md) | On the lesson page. You correct the settings yourself |
+| 06 Every request waits, then fails | [lessons/06-out-of-connections.md](lessons/06-out-of-connections.md) | [solutions/06-out-of-connections](solutions/06-out-of-connections) |
+| 07 The slow report | [lessons/07-slow-report.md](lessons/07-slow-report.md) | On the lesson page |
+| 08 A release breaks the shop | [lessons/08-broken-release.md](lessons/08-broken-release.md) | [solutions/08-broken-release](solutions/08-broken-release) |
+| 09 The empty backups | [lessons/09-empty-backups.md](lessons/09-empty-backups.md) | [solutions/09-empty-backups](solutions/09-empty-backups) |
+| 10 The wrong orders deleted | [lessons/10-wrong-delete.md](lessons/10-wrong-delete.md) | [solutions/10-wrong-delete](solutions/10-wrong-delete) |
 
 **Try each incident before you open the lesson or solution files.** They contain the answer.
 
+**Did you install the lab before the newest incident came out?** Reset any running incident first. Then run these in the `lab` folder. The second one builds the newest shop, and adds the new incidents:
+
+```bash
+git pull
+```
+
+```bash
+sudo ./release.sh
+```
+
 ## Stop, start and remove
+
+Reset a running incident first. Then leave the machine:
+
+```bash
+exit
+```
 
 Run these on your own computer, not inside the machine.
 

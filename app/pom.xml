@@ -10,7 +10,7 @@
   <groupId>online.ordering</groupId>
   <artifactId>order-app</artifactId>
   <version>1.0.0</version>
-  <properties><java.version>25</java.version></properties>
+  <properties><java.version>25</java.version><project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp></properties>
   <dependencies>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>

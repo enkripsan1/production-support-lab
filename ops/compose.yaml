@@ -12,7 +12,7 @@ services:
     image: prom/node-exporter:v1.13.1
     network_mode: host
     pid: host
-    command: ["--path.rootfs=/host", "--web.listen-address=127.0.0.1:9100"]
+    command: ["--path.rootfs=/host", "--web.listen-address=127.0.0.1:9100", "--collector.textfile.directory=/host/var/lib/node-exporter"]
     volumes: ["/:/host:ro,rslave"]
     mem_limit: 64m
     restart: unless-stopped

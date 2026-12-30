@@ -1,0 +1,13 @@
+diff --git a/app/src/main/java/online/ordering/OrderStore.java b/app/src/main/java/online/ordering/OrderStore.java
+index a0a3f9c..b20b085 100644
+--- a/app/src/main/java/online/ordering/OrderStore.java
++++ b/app/src/main/java/online/ordering/OrderStore.java
+@@ -34,7 +34,7 @@ public class OrderStore {
+     /** An order without its invoice is not kept: if the file cannot be saved, the order is undone. */
+     @Transactional
+     public Optional<OrderController.Order> create(OrderController.NewOrder r) {
+-        BigDecimal rate = r.discountCode().equals("WELCOME10") ? new BigDecimal("0.10") : BigDecimal.ZERO;
++        BigDecimal rate = "WELCOME10".equals(r.discountCode()) ? new BigDecimal("0.10") : BigDecimal.ZERO;
+         return db.sql("""
+                         INSERT INTO orders (customer, product_id, quantity, total, discount)
+                         SELECT :customer, id, :quantity, price * :quantity * (1 - :rate), price * :quantity * :rate

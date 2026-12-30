@@ -11,9 +11,11 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.NestedRuntimeException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -69,8 +71,8 @@ public class OrderController {
     }
 
     /** The user sees a short message. The full error goes to the log. */
-    @ExceptionHandler(DataAccessException.class)
-    public ResponseEntity<Map<String, String>> databaseError(DataAccessException e) {
+    @ExceptionHandler({DataAccessException.class, TransactionException.class})
+    public ResponseEntity<Map<String, String>> databaseError(NestedRuntimeException e) {
         log.error("Database error: {}", e.getMostSpecificCause().getMessage(), e);
         return failed();
     }

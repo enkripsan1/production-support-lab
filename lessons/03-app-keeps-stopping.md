@@ -6,6 +6,12 @@ Your numbers will be different from the video. This incident starts with a custo
 
 Copy the commands from the page on GitHub, not from the file in your terminal.
 
+**The `lab` folder** is where you cloned the files. In a new terminal, run `cd ~/lab` first.
+
+**Stopping early?** Run `sudo lab reset 03`. Did the machine restart during the incident? The memory setting stays, but the practice customers stop. Run `reset`, then `break` again.
+
+**Only in our lab:** `break` changes one Linux setting (`min_ttl_ms`), so Linux acts sooner when memory runs out, and your machine doesn't freeze for minutes. A real server can be slow for much longer.
+
 ## Investigate
 
 | Command | What to look for |
@@ -29,6 +35,27 @@ To watch the memory run out, run this for a minute or two. Stop it with Ctrl+C:
 free -m -s 5 | grep Mem
 ```
 
+**How much does everything else use?** Run these two together. The first shows `used` for the whole server. The second shows only Java. `used` minus Java is everything else, in MB. In the video, the answer is about 1.3 GB:
+
+```bash
+free -m; ps -C java -o rss= | awk '{s+=$1} END {print int(s/1024) " MB used by Java"}'
+```
+
+## The question we ask the AI
+
+This is the full second question from the video. Use your own numbers. Never paste passwords, customer data or internal names.
+
+~~~text
+I support a Java app on an Ubuntu server with 4 GB of memory. It stops about once a minute when it is busy, then systemd starts it again.
+
+What I saw: the app's log has no error and no shutdown message before each stop. The kernel log says "Out of memory: Killed process (java)", with about 2.7 GB in use by Java.
+What I checked: Java runs with -Xmx3g. The database, monitoring and ticket system on the same server use about 1.3 GB. There is no swap.
+
+Give me the most likely cause, and one read-only command to confirm it. Then say if I should raise or lower -Xmx, and why. Do not suggest restarting anything yet.
+~~~
+
+Java used about 2.7 GB in one kill and about 2.6 GB in another. Small differences like this are normal.
+
 ## Fix
 
 Get the change approved first. Save a copy of the old setting, so you can compare. Don't put it back, because the kills come back too:
@@ -47,7 +74,7 @@ sudo install -m 644 solutions/03-app-killed/memory.conf /etc/systemd/system/orde
 sudo systemctl daemon-reload
 ```
 
-This restarts the shop, so customers can see an error for a few seconds:
+This restarts the shop, so customers can see an error for about 15 seconds:
 
 ```bash
 sudo systemctl restart order-app
@@ -105,6 +132,8 @@ sudo systemctl restart order-app
 
 **Is your server bigger than 4 GB?** Then `break` gives Java more too. The same fix still works.
 
+At work, send the update to the business as soon as the shop is stable. Don't wait for the new alert.
+
 ## Prevent
 
 The old alerts stayed silent, because the shop was back in less than a minute each time. In Grafana, duplicate the disk alert from incident 01, and change the boxes below. No disk alert? Then make a new rule with all of them:
@@ -133,6 +162,17 @@ sudo systemd-run --wait --collect -p MemoryMax=50M python3 -c 'x = b"x" * 200_00
 ```
 
 It says `Finished with result: oom-kill`. The email usually arrives in less than a minute.
+
+## The records
+
+These are the texts from the video. Write your own, with your own times and numbers.
+
+| Record | Text |
+|---|---|
+| Ticket | **The shop stops for about 15 seconds, again and again.** A customer called at 06:50 UTC. We placed three test orders: two worked, one failed with "The service is not responding." It came back in about 15 seconds. No alert fired. Source: Phone. Urgency and impact: High |
+| Change | **Lower the order app's memory limit to 1 GB.** What: Java's limit to 1 GB, and a hard limit of 1600 MB for the service. Risk: the restart stops the shop for about 15 seconds. Undo: switch receipts off, keep the low limit. Check: no kills in ten busy minutes, and one real order |
+| Solution | Java's memory limit was too high for this server. We lowered it. No kills in ten busy minutes. Test order [number] is saved. |
+| Problem | **A memory limit can be too big for the whole server.** Root cause: Java's new limit did not fit with everything else on the server. Action: before raising any memory limit, add up everything on that server. Owner: operations team. Due: 4 January |
 
 ## Finish
 

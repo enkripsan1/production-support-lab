@@ -8,7 +8,7 @@ used=$(df --output=pcent /data | tail -1 | tr -dc 0-9)
 pid=$(systemctl show -p MainPID --value order-app)
 [ "$pid" -gt 0 ] && tr '\0' '\n' < /proc/"$pid"/environ 2>/dev/null | grep -qx LOG_LEVEL=info; report $? "The running app uses the info log level"
 [ -f /etc/logrotate.d/order-app ] && logrotate --debug /etc/logrotate.d/order-app >/dev/null 2>&1; report $? "Log rotation is set up"
-name="check-$(date +%s)"
+name="check-$(date +%s%N)"
 for _ in 1 2 3 4 5; do
   curl -s -m 35 -o /dev/null -X POST -H 'Content-Type: application/json' -d "{\"customer\":\"$name\",\"productId\":1,\"quantity\":1}" "$site/api/orders" &
 done; wait

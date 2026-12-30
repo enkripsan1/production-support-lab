@@ -4,6 +4,7 @@ set -euo pipefail
 mountpoint -q /data || { echo "Stopped: /data is not a separate disk."; exit 1; }
 systemctl stop lab-customers 2>/dev/null || true
 systemctl stop order-app
+rm -f /data/alert-test.img   # made by the alert test in the lesson
 if [ -f /data/logs/order-app.log ]; then truncate -s 0 /data/logs/order-app.log; fi
 sed -i 's/^LOG_LEVEL=.*/LOG_LEVEL=info/' /etc/order-app/settings.conf
 if [ -f /etc/logrotate.d/order-app ]; then mv -f /etc/logrotate.d/order-app /var/tmp/order-app.logrotate.old; fi

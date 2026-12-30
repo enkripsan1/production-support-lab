@@ -11,3 +11,6 @@ CREATE TABLE IF NOT EXISTS orders (
     total      numeric(12,2) NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS business_customers (
+    name text PRIMARY KEY
+);

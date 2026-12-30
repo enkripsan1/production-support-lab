@@ -75,7 +75,7 @@ if [ ! -f /opt/order-app/order-app.jar ]; then
 fi
 install -m 755 server/lab-init server/lab /usr/local/sbin/
 install -m 644 server/lab-init.service server/order-app.service /etc/systemd/system/
-mkdir -p /opt/lab; rm -rf /opt/lab/incidents; cp -r incidents /opt/lab/; chown -R root:root /opt/lab
+mkdir -p /opt/lab; rm -rf /opt/lab/incidents; cp -r incidents /opt/lab/; rm -rf /opt/lab/app; cp -r app /opt/lab/app; chown -R root:root /opt/lab
 find /opt/lab/incidents -name '*.sh' -exec chmod 755 {} +
 rm -f /etc/nginx/sites-enabled/default
 sed "s/LAB_BIND/$bind/" server/nginx.conf > /etc/nginx/sites-available/order-app
@@ -89,7 +89,7 @@ curl -fs -m 5 -o /dev/null http://127.0.0.1/api/products || stop "the shop did n
 
 # --- 5. Monitoring, tickets and email. Every password is created here, on your machine
 step "4 of 5  Downloading and starting monitoring, tickets and the email inbox. This is the longest step"
-mkdir -p /opt/ops/secrets; cp -r ops/. /opt/ops/; chown -R root:root /opt/ops/compose.yaml /opt/ops/grafana /opt/ops/prometheus
+mkdir -p /opt/ops/secrets /var/lib/node-exporter; cp -r ops/. /opt/ops/; chown -R root:root /opt/ops/compose.yaml /opt/ops/grafana /opt/ops/prometheus
 sed -i "s/LAB_BIND/$bind/" /opt/ops/compose.yaml
 cd /opt/ops; chmod 700 secrets
 if [ ! -f secrets/mariadb.list ]; then
