@@ -17,7 +17,7 @@ Your numbers will be different from the video.
 | `sudo ls -lh /data/logs` | One very large file |
 | `sudo tail -n 5000 /data/logs/order-app.log \| head -n 4` | Almost every line says DEBUG. `tail` takes the last 5,000 lines, and `head` shows the first four of them. The very last lines can be cut off, because the disk is full |
 | `sudo grep -c DEBUG /data/logs/order-app.log` | How many lines say DEBUG. A very large number |
-| `cat /etc/order-app/settings.conf` | `LOG_LEVEL=debug`. This is the setting that fills the log |
+| `sudo cat /etc/order-app/settings.conf` | `LOG_LEVEL=debug`. This is the setting that fills the log |
 
 Is the log still growing? Run this twice, 10 seconds apart. When the disk is completely full, it can't grow any more:
 

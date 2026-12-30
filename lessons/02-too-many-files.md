@@ -104,7 +104,7 @@ Did the database have a problem during the incident?
 sudo grep -E 'PANIC|ready to accept' /var/log/postgresql/postgresql-18-main.log | tail -n 10
 ```
 
-`PANIC` means that the database crashed. `ready to accept` means that it started again. There can be more than one pair.
+`PANIC` means that the database crashed. `ready to accept` means that it started again. There can be more than one pair. **No `PANIC` on your server?** That's fine. The crash doesn't happen every time.
 
 At work, send the update to the business as soon as orders work. Don't wait for the prevention work.
 
