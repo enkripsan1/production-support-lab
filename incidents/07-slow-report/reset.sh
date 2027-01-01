@@ -1,6 +1,7 @@
 #!/bin/bash
 # Returns the practice server to a healthy state. Deletes the lab's test orders and the index, and empties the app's log.
 set -euo pipefail
+[ -r /etc/practice-server ] || { echo "Stopped: this is not a practice server. Nothing was changed."; exit 1; }
 systemctl stop lab-customers lab-sales 2>/dev/null || true
 sed -i '/^QUIET_REPORT=/d' /etc/order-app/settings.conf
 systemctl start postgresql@18-main

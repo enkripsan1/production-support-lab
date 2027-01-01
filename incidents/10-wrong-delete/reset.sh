@@ -1,6 +1,7 @@
 #!/bin/bash
 # Returns the practice server to a healthy state. Deletes the lab's orders, invoices, backup and work tables.
 set -euo pipefail
+[ -r /etc/practice-server ] || { echo "Stopped: this is not a practice server. Nothing was changed."; exit 1; }
 systemctl stop lab-customers 2>/dev/null || true
 systemctl is-active -q postgresql@18-main || systemctl start postgresql@18-main
 cd /; pg() { runuser -u postgres -- "$@"; }

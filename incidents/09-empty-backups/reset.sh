@@ -1,6 +1,7 @@
 #!/bin/bash
 # Returns the practice server to a healthy state. Deletes the lab's backups, its backup job and all test orders.
 set -euo pipefail
+[ -r /etc/practice-server ] || { echo "Stopped: this is not a practice server. Nothing was changed."; exit 1; }
 systemctl is-active -q postgresql@18-main || systemctl start postgresql@18-main
 rm -rf /var/backups/shop /opt/shop; rm -f /etc/cron.d/shop-backup /var/lib/node-exporter/shop-backup.prom* /opt/order-app/RELEASE-NOTES.txt /var/log/shop-backup.log
 cd /; pg() { runuser -u postgres -- "$@"; }

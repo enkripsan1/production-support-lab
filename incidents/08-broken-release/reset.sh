@@ -2,6 +2,7 @@
 # Returns the practice server to a healthy state. Deletes the lab's test orders and empties the app's log.
 # Takes the broken version away. Your own corrected version stays live.
 set -euo pipefail
+[ -r /etc/practice-server ] || { echo "Stopped: this is not a practice server. Nothing was changed."; exit 1; }
 live=/opt/order-app/order-app.jar; keep=/opt/lab/release-08
 systemctl stop lab-customers 2>/dev/null || true
 echo "Stopping the shop. This can take up to 90 seconds. Don't close this window. If it closes, run reset again."

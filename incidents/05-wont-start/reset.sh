@@ -1,6 +1,7 @@
 #!/bin/bash
 # Returns the practice server to a healthy state. Puts the old web server settings back and deletes the lab's test orders.
 set -euo pipefail
+[ -r /etc/practice-server ] || { echo "Stopped: this is not a practice server. Nothing was changed."; exit 1; }
 state=/var/lib/lab-05; conf=$(readlink -f /etc/nginx/sites-enabled/order-app)
 systemctl stop lab-restart-05.timer 2>/dev/null || true
 systemctl disable -q --now lab-customers-05 2>/dev/null || true

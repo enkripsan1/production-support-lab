@@ -1,6 +1,7 @@
 #!/bin/bash
 # Returns the practice server to a healthy state. Deletes the lab's test orders and empties the app's log. Your change to the code stays.
 set -euo pipefail
+[ -r /etc/practice-server ] || { echo "Stopped: this is not a practice server. Nothing was changed."; exit 1; }
 systemctl stop lab-customers lab-connections 2>/dev/null || true
 sed -i '/^DELIVERY=/d; /^LEAK_WARNING_MS=/d' /etc/order-app/settings.conf
 echo "Stopping the shop. This can take up to 90 seconds. Don't close this window. If it closes, run reset again."

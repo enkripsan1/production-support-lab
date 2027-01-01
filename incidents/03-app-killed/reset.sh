@@ -1,6 +1,7 @@
 #!/bin/bash
 # Returns the practice server to a healthy state. Deletes the lab's test orders.
 set -euo pipefail
+[ -r /etc/practice-server ] || { echo "Stopped: this is not a practice server. Nothing was changed."; exit 1; }
 systemctl stop lab-customers 2>/dev/null || true
 systemctl stop order-app
 if [ -w /sys/kernel/mm/lru_gen/min_ttl_ms ]; then echo 0 > /sys/kernel/mm/lru_gen/min_ttl_ms; fi

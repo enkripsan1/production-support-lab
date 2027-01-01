@@ -1,6 +1,7 @@
 #!/bin/bash
 # Returns the practice server to a healthy state. Deletes the lab's test orders.
 set -euo pipefail
+[ -r /etc/practice-server ] || { echo "Stopped: this is not a practice server. Nothing was changed."; exit 1; }
 mountpoint -q /data || { echo "Stopped: /data is not a separate disk."; exit 1; }
 systemctl stop lab-customers 2>/dev/null || true
 systemctl stop order-app
